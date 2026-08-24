@@ -1,4 +1,4 @@
-# My Claude Skills
+# Agent Skills
 
 Meine selbst erstellten Skills für Claude (Cowork / Claude Code).
 

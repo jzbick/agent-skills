@@ -1,96 +1,22 @@
-# Dokumentvorlagen
+# Dokumentvorlagen — Stufe 2
 
-Vorlagen für die Artefakte 1–3, 5–8 aus dem Blueprint. Lanes, Wellenplan und Modellwahl (Artefakt 4 und 6) stehen in `parallelisierung.md`.
+Vorlagen für Phasenplan, Stories und das Drumherum. Sie entstehen **erst**, wenn das
+Konzept aus Stufe 1 steht und abgenommen ist.
 
-Platzhalter in spitzen Klammern ersetzen. Kommentare in `>`-Zitaten erklären, worauf es bei dem Abschnitt ankommt — sie gehören **nicht** ins fertige Dokument.
+Konzept und `CLAUDE.md` (Stufe 1) stehen in `konzept.md`. Lanes, Wellenplan und
+Modellwahl stehen in `parallelisierung.md`.
+
+Platzhalter in spitzen Klammern ersetzen. Kommentare in `>`-Zitaten erklären, worauf es
+bei dem Abschnitt ankommt — sie gehören **nicht** ins fertige Dokument.
 
 ## Inhalt
 
-- [1. CLAUDE.md](#1-claudemd)
 - [2. docs/IMPLEMENTATION_PLAN.md](#2-docsimplementation_planmd)
 - [3. docs/USER_STORIES.md](#3-docsuser_storiesmd)
 - [5. docs/PROJECT_SETUP.md](#5-docsproject_setupmd)
 - [7. README.md](#7-readmemd)
 - [8. docs/ONBOARDING_CHECKLIST.md](#8-docsonboarding_checklistmd)
 - [Beispiel: derselbe Schnitt in drei Domänen](#beispiel-derselbe-schnitt-in-drei-domänen)
-
----
-
-## 1. CLAUDE.md
-
-Das wichtigste Dokument. Es wird bei **jeder** Session gelesen, also gehört hier nur hinein, was dauerhaft gilt — kein Projektstatus, keine Aufgabenliste. Zielgröße: 60–100 Zeilen. Wird es länger, wandert Detail in `docs/` und bleibt hier als Verweis.
-
-````markdown
-# CLAUDE.md – <Projektname>
-
-<Zwei bis drei Sätze: was das Projekt ist, für wen, und was das Endziel ist.
-Enthält die eine Entscheidung, die alles andere prägt — Zielplattform,
-Betriebsmodell, Nutzergruppe.>
-
-**Referenzdokumente:** `docs/IMPLEMENTATION_PLAN.md` (Phasen & Exit-Kriterien),
-`docs/USER_STORIES.md` (Stories <PREFIX>-xxx mit Akzeptanzkriterien),
-<`<zentrale Datendatei>` (alle veränderlichen Werte)>.
-
-## Stack & Befehle
-
-<Sprache · Framework · Testrunner · Buildtool · nennenswerte Bibliotheken>
-
-```
-npm run dev        # <Hauptarbeitsmodus>
-npm test           # <Testrunner>, headless – muss vor jedem Commit grün sein
-npm run lint       # <Linter + Formatter-Check>
-npm run build      # Produktions-Build
-```
-
-> Genau die Befehle, die auch in `.claude/settings.json` freigegeben und in den
-> Worker-Anweisungen genannt sind. Abweichungen hier sind ein sicherer Weg zu
-> Workern, die an der Definition of Done scheitern.
-
-## Architektur (strikt einhalten)
-
-```
-src/<kern>/      <Was hier liegt.> VERBOTEN: <was hier nie importiert wird>.
-src/<daten>/     Typisierte Loader für <zentrale Datendatei>.
-src/<oberflaeche>/  Liest Kern-Zustand, sendet Kommandos.
-                 VERBOTEN: Domänenlogik, Formeln, Konfigurationswerte.
-src/<plattform>/ Interfaces (<Dienst1>, <Dienst2>) + Mock- und Echt-Implementierungen.
-scripts/         <Hilfsskripte, headless>
-```
-
-**Regeln:**
-1. **<Regel zu zentralen Werten>** – niemals Zahlen im Code hartkodieren.
-2. **<Regel zu Datentypen/Fehlerbehandlung>** – <Begründung in einem Halbsatz>.
-3. **<Regel zur Zustandsänderung>** – z. B. UI ändert Zustand nur über `execute(command)`.
-4. **<Regel zu Texten/i18n>**, falls das Projekt Nutzertexte hat.
-5. **<Regel zu Testbarkeit>** – z. B. Zeit ist injiziert, nie direkt `Date.now()` im Kern.
-
-> Fünf bis sieben Regeln sind das Maximum. Jede Regel muss überprüfbar sein und
-> einen konkreten Fehler verhindern, den du im Interview identifiziert hast.
-> Regeln ohne Fehlerbild werden ignoriert und verwässern die anderen.
-
-## Definition of Done (jede Story)
-
-- Akzeptanzkriterien der Story erfüllt (docs/USER_STORIES.md)
-- Tests für neue Logik; `npm test` und `npm run lint` grün
-- <projektspezifisches Gate, z. B. Simulation, Migrationstest, Lighthouse-Score>
-- Keine Architektur-Regel verletzt (besonders Regel <n>–<m>)
-- Commit-Message mit Story-ID: `feat(<PREFIX>-014): <beschreibung>`
-
-## Ton & Stil
-
-<Nur wenn das Projekt nutzersichtbare Texte hat. Konkret werden: wovon der Humor
-handelt und wovon nicht, welche Begriffe tabu sind, eine Stil-Referenzformulierung.>
-
-## Art Direction
-
-<Nur bei visuellen Projekten: Farbwerte mit Hex, Formsprache, Signature-Feedback.>
-
-## Nicht tun
-
-- <Abhängigkeiten/Frameworks, die bewusst draußen bleiben — mit Grund>
-- <Muster, das in diesem Projekt verboten ist>
-- <Datei, die nur in bestimmten Stories angefasst werden darf>
-````
 
 ---
 

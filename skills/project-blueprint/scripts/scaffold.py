@@ -10,6 +10,9 @@ Aufruf:
 Das Skript schreibt nur unterhalb von <target>/.claude/ und überschreibt
 vorhandene Dateien nur mit --force. Die Dokumente in docs/ schreibt es
 absichtlich nicht — die entstehen im Interview und lassen sich nicht schablonieren.
+
+Ohne das Feld `waves` (Stufe 1: Konzept + Agenten) entstehen nur die Subagenten, der
+Slash-Command und die Permissions — der Orchestrierungs-Workflow bleibt aus.
 """
 
 from __future__ import annotations
@@ -39,7 +42,10 @@ Konfigurationsfelder (JSON)
   texts_file         Optional. Datei mit Nutzertexten/i18n, z. B. "data/i18n/de.json".
   doc_paths          Optional. Liste der Pfade, die der docs-worker anfassen darf.
                      Default ["docs/", "scripts/"].
-  waves              Pflicht. Objekt: Wellennummer (String) -> Liste von Lanes.
+  waves              Optional — nur für Stufe 2 (Wellen-Orchestrierung). Fehlt das
+                     Feld, entstehen nur Agenten, Slash-Command und Permissions;
+                     .claude/workflows/implement-wave.js wird nicht geschrieben.
+                     Objekt: Wellennummer (String) -> Liste von Lanes.
                      Eine Lane: {"stories": ["AMT-010","AMT-011"],
                                  "worker": "core-worker",
                                  "note": "optional, erscheint als Kommentar"}
@@ -50,7 +56,8 @@ Konfigurationsfelder (JSON)
                      {"core":"opus","standard":"sonnet","docs":"haiku","reviewer":"opus"}
   max_turns          Optional. {"core":50,"standard":40,"docs":15,"reviewer":15}
 
-Minimalbeispiel siehe scripts/beispiel-config.json.
+Stufe-1-Minimalbeispiel: scripts/beispiel-config-stufe1.json.
+Vollständiges Beispiel mit Wellen: scripts/beispiel-config.json.
 """
 
 DEFAULT_MODELS = {"core": "opus", "standard": "sonnet", "docs": "haiku", "reviewer": "opus"}
@@ -403,11 +410,13 @@ def settings_json(cfg: dict) -> str:
 # --------------------------------------------------------------------------- main
 
 def validate(cfg: dict) -> None:
-    missing = [k for k in ("project", "prefix", "commands", "waves") if k not in cfg]
+    missing = [k for k in ("project", "prefix", "commands") if k not in cfg]
     if missing:
         raise SystemExit(f"Fehlende Pflichtfelder in der Konfiguration: {', '.join(missing)}")
     if "test" not in cfg["commands"]:
         raise SystemExit("commands.test ist Pflicht (der Testbefehl des Projekts).")
+    if not cfg.get("waves"):
+        return  # Stufe 1: nur Agenten, Command und Permissions
     known_workers = {"core-worker", "standard-worker", "docs-worker"}
     for wave, lanes in cfg["waves"].items():
         if not lanes:
@@ -460,9 +469,10 @@ def main() -> None:
         ".claude/agents/docs-worker.md": agent_docs(cfg),
         ".claude/agents/story-reviewer.md": agent_reviewer(cfg),
         ".claude/commands/implement-story.md": command_implement_story(cfg),
-        ".claude/workflows/implement-wave.js": workflow_implement_wave(cfg),
         ".claude/settings.json": settings_json(cfg),
     }
+    if cfg.get("waves"):
+        files[".claude/workflows/implement-wave.js"] = workflow_implement_wave(cfg)
 
     root = Path(a.target)
     written, skipped = [], []
@@ -484,10 +494,19 @@ def main() -> None:
 
     print()
     print("Nächste Schritte:")
-    print("  1. node --check .claude/workflows/implement-wave.js")
-    print("  2. Wellen im Workflow gegen docs/PARALLEL_EXECUTION.md abgleichen")
-    print(f"  3. `{gates(cfg)}` müssen im Repo tatsächlich existieren — die Worker verlassen sich darauf")
-    print("  4. .claude/ committen (versteckter Ordner: mit `ls -la .claude/agents` prüfen)")
+    n = 1
+    if cfg.get("waves"):
+        print(f"  {n}. node --check .claude/workflows/implement-wave.js")
+        n += 1
+        print(f"  {n}. Wellen im Workflow gegen docs/PARALLEL_EXECUTION.md abgleichen")
+        n += 1
+    print(f"  {n}. `{gates(cfg)}` müssen im Repo tatsächlich existieren — die Worker verlassen sich darauf")
+    n += 1
+    print(f"  {n}. .claude/ committen (versteckter Ordner: mit `ls -la .claude/agents` prüfen)")
+    if not cfg.get("waves"):
+        print()
+        print("Kein `waves` in der Konfiguration — das ist Stufe 1 (Konzept + Agenten).")
+        print("Für Stufe 2 die Wellen ergänzen und mit --force erneut laufen lassen.")
 
 
 if __name__ == "__main__":

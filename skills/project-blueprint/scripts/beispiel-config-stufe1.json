@@ -1,0 +1,11 @@
+{
+  "$comment": "Stufe 1: Konzept + Agenten. Ohne 'waves' schreibt scaffold.py nur .claude/agents/, .claude/commands/ und .claude/settings.json — keinen Orchestrierungs-Workflow. Für Stufe 2 die Wellen ergaenzen, siehe beispiel-config.json.",
+  "project": "Rechnungsportal",
+  "prefix": "RPT",
+  "commands": {
+    "lint": "npm run lint",
+    "test": "npm test",
+    "build": "npm run build"
+  },
+  "central_data_file": "config/limits.json"
+}
