@@ -1,0 +1,41 @@
+{
+  "$comment": "Beispiel: SaaS-Abrechnungsportal. Zeigt alle Felder in Benutzung. Für ein eigenes Projekt Namen, Befehle, Pfade und Wellen ersetzen.",
+  "project": "Rechnungsportal",
+  "prefix": "RPT",
+  "stories_file": "docs/USER_STORIES.md",
+  "memory_file": "CLAUDE.md",
+  "central_data_file": "config/limits.json",
+  "texts_file": "src/i18n/de.json",
+  "doc_paths": ["docs/", "scripts/"],
+  "commands": {
+    "lint": "npm run lint",
+    "test": "npm test",
+    "build": "npm run build",
+    "extra": ["npm run test:contract"]
+  },
+  "worker_models": {
+    "core": "opus",
+    "standard": "sonnet",
+    "docs": "haiku",
+    "reviewer": "opus"
+  },
+  "max_turns": {
+    "core": 50,
+    "standard": 40,
+    "docs": 15,
+    "reviewer": 15
+  },
+  "manual_waves": [6, 7],
+  "waves": {
+    "1": [
+      { "stories": ["RPT-010", "RPT-011"], "worker": "core-worker", "note": "Domänenmodell + Mandantentrennung" },
+      { "stories": ["RPT-013"], "worker": "standard-worker", "note": "eigene Datei, konfliktfrei" },
+      { "stories": ["RPT-002", "RPT-060"], "worker": "standard-worker" }
+    ],
+    "2": [
+      { "stories": ["RPT-020", "RPT-021"], "worker": "core-worker", "note": "besitzt config/limits.json" },
+      { "stories": ["RPT-024"], "worker": "standard-worker" },
+      { "stories": ["RPT-061"], "worker": "docs-worker" }
+    ]
+  }
+}
